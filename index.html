@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Three Faces and a Horse — Art Basel</title>
+<!--
+  Three Faces and a Horse — wireframed 3D charcoal study.
+  Pure white background, black-to-greyscale 3D drawing, no text.
+  10-pass scaffold; Pass 4 deepened with multi-stroke fuzz.
+-->
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The piece is composed for a 16:10 aspect. We size .ab-portrait to
+     be the largest 16:10 rectangle that fits the viewport so figure
+     layout + SVG drip positions stay aligned at every screen size. */
+  .ab-portrait {
+    position: relative;
+    width: min(100vw, calc(100vh * 1.6));
+    height: min(100vh, calc(100vw / 1.6));
+    background: #ffffff;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .ab-grain,
+  .ab-canvas,
+  .ab-drips {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ab-grain  { z-index: 0; }
+  .ab-canvas { z-index: 1; }
+  .ab-drips  { z-index: 2; }
+</style>
+</head>
+<body>
+
+<div class="ab-portrait" id="ab-root">
+
+  <!--
+    Pass I — Atmospheric paper grain.
+    Very subtle texture behind the canvas. Lifts pure white toward a hint
+    of paper without breaking the "fully white" directive — the noise is
+    extremely faint (opacity 0.05). Visible only on close inspection;
+    creates the unconscious feel of "this is paper, not screen."
+  -->
+  <svg class="ab-grain" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ab-paper-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="17" />
+        <feColorMatrix type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0.05 0" />
+      </filter>
+    </defs>
+    <rect width="1600" height="1000" filter="url(#ab-paper-grain)" />
+  </svg>
+
+  <!-- Pass 2-4-7-8-9 — Three.js canvas for 3D wireframe figures -->
+  <canvas class="ab-canvas" id="ab-canvas"></canvas>
+
+  <!--
+    Pass 6 — Drippy gestural marks overlay.
+    Hand-authored downward paths originating from figure silhouette
+    points. Slow animated grow (dashoffset) simulates gravity-pulled
+    charcoal bleed. Pure greyscale.
+  -->
+  <svg class="ab-drips" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ab-charcoal-drip">
+        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="9" result="t" />
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3" />
+      </filter>
+    </defs>
+
+    <g filter="url(#ab-charcoal-drip)" fill="none" stroke="#0a0a0a" stroke-linecap="round">
+      <!-- Drips from left foreground head — varied thicknesses -->
+      <path d="M 260 380 Q 258 460 252 540 T 244 720" stroke-width="1.4" opacity="0.65" class="drip drip-1" />
+      <path d="M 295 410 Q 297 500 293 580 T 285 740" stroke-width="0.30" opacity="0.45" class="drip drip-2" />
+      <path d="M 220 360 Q 215 440 210 530 T 198 700" stroke-width="0.85" opacity="0.55" class="drip drip-3" />
+      <path d="M 340 430 Q 343 510 339 600 T 330 720" stroke-width="0.20" opacity="0.30" class="drip drip-4" />
+      <path d="M 280 470 Q 282 540 278 620 T 272 750" stroke-width="1.10" opacity="0.60" class="drip drip-5" />
+
+      <!-- Drips from middle ghost heads — mostly thin, faint -->
+      <path d="M 520 340 Q 522 420 518 510 T 510 690" stroke-width="0.25" opacity="0.30" class="drip drip-6" />
+      <path d="M 575 320 Q 573 400 569 490 T 562 680" stroke-width="0.20" opacity="0.22" class="drip drip-7" />
+      <path d="M 605 380 Q 607 460 603 540 T 598 700" stroke-width="0.65" opacity="0.42" class="drip drip-8" />
+
+      <!-- Drips from horse — varied -->
+      <path d="M 940 420 Q 942 500 938 580 T 930 750" stroke-width="1.20" opacity="0.62" class="drip drip-9" />
+      <path d="M 1010 450 Q 1012 530 1008 610 T 1000 730" stroke-width="0.35" opacity="0.42" class="drip drip-10" />
+      <path d="M 880 470 Q 878 550 874 630 T 865 740" stroke-width="0.95" opacity="0.55" class="drip drip-11" />
+      <path d="M 970 380 Q 972 460 968 540 T 960 720" stroke-width="0.22" opacity="0.28" class="drip drip-12" />
+
+      <!-- Pass H — HORIZONTAL DRIFT drips (gravity catches paper texture) -->
+      <path d="M 240 400 Q 230 480 215 560 Q 195 640 175 720" stroke-width="0.70" opacity="0.50" class="drip drip-d1" />
+      <path d="M 320 430 Q 335 510 358 590 Q 380 670 396 740" stroke-width="0.55" opacity="0.42" class="drip drip-d2" />
+      <path d="M 920 460 Q 905 540 888 620 Q 870 690 858 750" stroke-width="0.60" opacity="0.45" class="drip drip-d3" />
+      <path d="M 1030 440 Q 1048 520 1068 610 Q 1085 680 1100 740" stroke-width="0.50" opacity="0.40" class="drip drip-d4" />
+
+      <!-- Pass H — BROKEN drips (pencil lifted, restarted lower) -->
+      <path d="M 178 350 Q 176 400 172 450" stroke-width="0.45" opacity="0.40" class="drip drip-b1a" />
+      <path d="M 170 510 Q 168 580 164 660 T 158 740" stroke-width="0.45" opacity="0.40" class="drip drip-b1b" />
+
+      <path d="M 425 420 Q 427 470 423 520" stroke-width="0.55" opacity="0.45" class="drip drip-b2a" />
+      <path d="M 421 580 Q 419 650 415 720" stroke-width="0.55" opacity="0.45" class="drip drip-b2b" />
+
+      <path d="M 1075 510 Q 1077 570 1073 620" stroke-width="0.42" opacity="0.38" class="drip drip-b3a" />
+      <path d="M 1071 680 Q 1069 720 1065 760" stroke-width="0.42" opacity="0.38" class="drip drip-b3b" />
+
+      <!-- Misc gestural restrokes (the "searching" energy) — sparse -->
+      <path d="M 200 250 Q 205 280 200 320" stroke-width="0.55" opacity="0.40" />
+      <path d="M 1080 280 Q 1075 320 1080 360" stroke-width="0.50" opacity="0.35" />
+      <path d="M 410 220 Q 412 250 408 290" stroke-width="0.42" opacity="0.30" />
+    </g>
+
+    <!-- Pass H — INK POOLS at the bottom of select drips (paper soak) -->
+    <g fill="#0a0a0a" filter="url(#ab-charcoal-drip)">
+      <ellipse cx="244" cy="722" rx="3.5" ry="2.0" opacity="0.55" class="drip drip-1" />
+      <ellipse cx="272" cy="752" rx="2.8" ry="1.8" opacity="0.50" class="drip drip-5" />
+      <ellipse cx="930" cy="752" rx="3.2" ry="1.9" opacity="0.52" class="drip drip-9" />
+      <ellipse cx="865" cy="742" rx="2.5" ry="1.6" opacity="0.48" class="drip drip-11" />
+      <ellipse cx="175" cy="722" rx="2.2" ry="1.5" opacity="0.42" class="drip drip-d1" />
+      <ellipse cx="158" cy="742" rx="2.0" ry="1.3" opacity="0.40" class="drip drip-b1b" />
+      <ellipse cx="396" cy="742" rx="2.4" ry="1.5" opacity="0.45" class="drip drip-d2" />
+    </g>
+
+    <!-- Pass H — INK SPLATTERS scattered around canvas (random small dots) -->
+    <g fill="#0a0a0a" filter="url(#ab-charcoal-drip)">
+      <circle cx="155" cy="280" r="1.2" opacity="0.45" />
+      <circle cx="195" cy="195" r="0.8" opacity="0.38" />
+      <circle cx="380" cy="305" r="1.0" opacity="0.42" />
+      <circle cx="495" cy="225" r="0.7" opacity="0.32" />
+      <circle cx="525" cy="660" r="1.4" opacity="0.50" />
+      <circle cx="645" cy="285" r="0.9" opacity="0.38" />
+      <circle cx="720" cy="195" r="0.7" opacity="0.30" />
+      <circle cx="785" cy="395" r="1.1" opacity="0.42" />
+      <circle cx="870" cy="240" r="0.8" opacity="0.35" />
+      <circle cx="1015" cy="190" r="1.0" opacity="0.40" />
+      <circle cx="1115" cy="375" r="0.8" opacity="0.35" />
+      <circle cx="1140" cy="610" r="1.2" opacity="0.45" />
+      <circle cx="60" cy="430" r="0.6" opacity="0.28" />
+      <circle cx="800" cy="80" r="0.7" opacity="0.30" />
+    </g>
+
+    <style>
+      .drip {
+        stroke-dasharray: 600;
+        stroke-dashoffset: 600;
+        animation: ab-drip-grow 28s ease-out infinite;
+      }
+      .drip-1 { animation-delay: 0s; }
+      .drip-2 { animation-delay: 1.2s; }
+      .drip-3 { animation-delay: 0.6s; }
+      .drip-4 { animation-delay: 2.1s; }
+      .drip-5 { animation-delay: 1.7s; }
+      .drip-6 { animation-delay: 3.4s; }
+      .drip-7 { animation-delay: 4.0s; }
+      .drip-8 { animation-delay: 2.8s; }
+      .drip-9 { animation-delay: 0.9s; }
+      .drip-10 { animation-delay: 2.4s; }
+      .drip-11 { animation-delay: 3.1s; }
+      .drip-12 { animation-delay: 1.4s; }
+
+      /* Pass H — new variant delays (drift drips + broken drips) */
+      .drip-d1 { animation-delay: 2.5s; }
+      .drip-d2 { animation-delay: 4.8s; }
+      .drip-d3 { animation-delay: 3.5s; }
+      .drip-d4 { animation-delay: 5.2s; }
+      .drip-b1a { animation-delay: 1.0s; }
+      .drip-b1b { animation-delay: 4.5s; }
+      .drip-b2a { animation-delay: 1.8s; }
+      .drip-b2b { animation-delay: 5.0s; }
+      .drip-b3a { animation-delay: 0.4s; }
+      .drip-b3b { animation-delay: 4.2s; }
+
+      @keyframes ab-drip-grow {
+        0%   { stroke-dashoffset: 600; }
+        45%  { stroke-dashoffset: 0; }
+        85%  { stroke-dashoffset: 0; opacity: inherit; }
+        100% { stroke-dashoffset: -600; }
+      }
+    </style>
+  </svg>
+
+</div>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+/* Pass 1 — Composition lock */
+const root = document.getElementById('ab-root');
+const canvas = document.getElementById('ab-canvas');
+const W = () => root.clientWidth;
+const H = () => root.clientHeight;
+
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, alpha: true,
+  premultipliedAlpha: false
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(W(), H(), false);
+renderer.setClearColor(0xffffff, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 100);
+camera.position.set(0, 0.2, 8.5);
+camera.lookAt(0, 0.0, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+
+/* Pass 2 — Procedural geometry (deformed spheres) */
+function mulberry32(seed) {
+  return function () {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function vnoise(rng) {
+  const grid = new Map();
+  const at = (i, j, k) => {
+    const key = `${i},${j},${k}`;
+    if (!grid.has(key)) grid.set(key, rng() * 2 - 1);
+    return grid.get(key);
+  };
+  return (x, y, z) => {
+    const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+    const fx = x - i, fy = y - j, fz = z - k;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const sz = fz * fz * (3 - 2 * fz);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const n000 = at(i, j, k),     n100 = at(i + 1, j, k);
+    const n010 = at(i, j + 1, k), n110 = at(i + 1, j + 1, k);
+    const n001 = at(i, j, k + 1), n101 = at(i + 1, j, k + 1);
+    const n011 = at(i, j + 1, k + 1), n111 = at(i + 1, j + 1, k + 1);
+    return lerp(
+      lerp(lerp(n000, n100, sx), lerp(n010, n110, sx), sy),
+      lerp(lerp(n001, n101, sx), lerp(n011, n111, sx), sy),
+      sz
+    );
+  };
+}
+
+/**
+ * Sculpt a sphere into a face-like head with real anatomical features.
+ * The EdgesGeometry will then pick up these features as visible feature
+ * lines (brow ridge, eye sockets, nose bridge, mouth, chin), giving the
+ * wireframe genuine portrait recognizability instead of "deformed sphere."
+ *
+ * Local axes: +z = facing forward (toward camera by default), +y = up.
+ */
+function makeHead(seed, opts = {}) {
+  const detail = opts.detail ?? 56;
+  const geo = new THREE.SphereGeometry(1, detail, detail);
+  const pos = geo.attributes.position;
+  const rng = mulberry32(seed);
+  const noise = vnoise(rng);
+  const noiseAmp = opts.noise ?? 0.06;
+  const jawPinch = opts.jaw ?? 0.45;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // 1. Vertical stretch — head taller than wide
+    y *= 1.32;
+
+    // 2. Jaw pinch — narrows quadratically below the chin line
+    if (y < 0) {
+      const t = -y / 1.4;
+      x *= 1 - jawPinch * t * t;
+      z *= 1 - (jawPinch * 0.7) * t * t;
+    }
+
+    // 3. Cranium back-extension — back of skull pushes back
+    if (y > 0.4 && z < -0.1) {
+      z *= 1.10;
+    }
+
+    // 4. Forehead bulge — slight forward push above the brow
+    if (y > 0.45 && y < 0.85 && z > 0.3) {
+      z += 0.045 * (1 - Math.abs(y - 0.65) * 3.3);
+    }
+
+    // 5. Brow ridge — protruding horizontal bar above eye line
+    const browY = 0.18;
+    const browYD = Math.abs(y - browY);
+    if (browYD < 0.07 && z > 0.45 && Math.abs(x) < 0.62) {
+      const browFalloff = (1 - browYD / 0.07) * (1 - Math.abs(x) / 0.62);
+      z += 0.065 * browFalloff;
+    }
+
+    // 6. Eye sockets — recessed below the brow (the most readable feature)
+    const eyeY = 0.05;
+    const leftEyeX = -0.30, rightEyeX = 0.30;
+    const eyeYD = Math.abs(y - eyeY);
+    const eyeXD = Math.min(Math.abs(x - leftEyeX), Math.abs(x - rightEyeX));
+    if (eyeYD < 0.14 && eyeXD < 0.16 && z > 0.30) {
+      const eyeFalloff = (1 - eyeYD / 0.14) * (1 - eyeXD / 0.16);
+      z -= 0.10 * eyeFalloff;
+    }
+
+    // 7. Nose bridge — vertical ridge from between eyes to tip
+    if (Math.abs(x) < 0.10 && y > -0.30 && y < 0.22 && z > 0.45) {
+      const noseX = 1 - Math.abs(x) / 0.10;
+      const noseY = Math.cos((y + 0.04) * Math.PI / 0.52);
+      z += 0.11 * noseX * Math.max(0, noseY);
+    }
+
+    // 8. Nostril hollows — small dents below nose tip
+    if (Math.abs(Math.abs(x) - 0.07) < 0.04 && y > -0.32 && y < -0.20 && z > 0.55) {
+      z -= 0.035;
+    }
+
+    // 9. Mouth line — horizontal recess
+    if (Math.abs(y - (-0.42)) < 0.045 && Math.abs(x) < 0.22 && z > 0.40) {
+      const mouthX = 1 - Math.abs(x) / 0.22;
+      const mouthY = 1 - Math.abs(y + 0.42) / 0.045;
+      z -= 0.035 * mouthX * mouthY;
+    }
+
+    // 10. Cheekbone shelf — protrudes on either side of the face
+    if (z > 0.20 && Math.abs(x) > 0.40 && Math.abs(x) < 0.66 && y > -0.12 && y < 0.18) {
+      const cheekX = 1 - Math.abs(Math.abs(x) - 0.53) / 0.13;
+      const cheekY = 1 - Math.abs(y - 0.03) / 0.15;
+      x *= 1 + 0.06 * cheekX * cheekY;
+    }
+
+    // 11. Chin point — protrudes slightly forward at the bottom
+    if (y < -0.70 && Math.abs(x) < 0.20 && z > 0.30) {
+      const chinX = 1 - Math.abs(x) / 0.20;
+      const chinY = 1 - Math.abs(y + 0.85) / 0.18;
+      z += 0.05 * chinX * Math.max(0, chinY);
+    }
+
+    // 12. Asymmetric Perlin noise — anatomical irregularity / charcoal energy
+    const n = noise(x * 2.4, y * 2.4, z * 2.4);
+    x += n * noiseAmp;
+    y += noise(x * 2.6 + 5, y * 2.6, z * 2.6) * noiseAmp * 0.7;
+    z += noise(x * 2.6, y * 2.6, z * 2.6 + 9) * noiseAmp;
+
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Sculpt a horse head: long snout, ear cones, mane fin, defined cheek + jaw.
+ * Local +z is snout direction (rotate the figure to face left in scene).
+ */
+function makeHorse(seed, opts = {}) {
+  const detail = opts.detail ?? 64;
+  const geo = new THREE.SphereGeometry(1, detail, detail);
+  const pos = geo.attributes.position;
+  const rng = mulberry32(seed);
+  const noise = vnoise(rng);
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // 1. Massive snout elongation forward (+z), tapered to point
+    if (z > 0) {
+      z *= 2.60;
+      const t = z / 2.60;
+      x *= 1 - 0.55 * t * t;
+      y *= 1 - 0.50 * t * t;
+    }
+
+    // 2. Slight back-skull pull
+    if (z < 0) {
+      z *= 1.06;
+    }
+
+    // 3. Ear cones — protrude up from top of cranium, slightly back
+    const earY = 0.65;
+    const earZ = -0.15;
+    const earXL = -0.30, earXR = 0.30;
+    const earXD = Math.min(Math.abs(x - earXL), Math.abs(x - earXR));
+    if (earXD < 0.16 && y > 0.50 && Math.abs(z - earZ) < 0.30) {
+      const ex = 1 - earXD / 0.16;
+      const ez = 1 - Math.abs(z - earZ) / 0.30;
+      const ey = Math.max(0, (y - 0.50) / 0.50); // 0 at base, 1 at tip
+      // Push up
+      y += 0.42 * ex * ez * Math.pow(ey, 0.55);
+      // Narrow toward tip
+      x *= 1 - 0.55 * Math.pow(ey, 0.7) * ex;
+    }
+
+    // 4. Mane fin — vertical ridge along center-top of neck (z negative)
+    if (Math.abs(x) < 0.07 && y > 0.25 && z < -0.35 && z > -1.10) {
+      const mx = 1 - Math.abs(x) / 0.07;
+      const mz = Math.sin((Math.abs(z) - 0.35) * Math.PI / 0.75);
+      y += 0.22 * mx * Math.max(0, mz);
+    }
+
+    // 5. Cheek / mandible bulk — bulges out on sides, mid-snout
+    if (y > -0.40 && y < 0.15 && z > 0.0 && z < 1.5 && Math.abs(x) > 0.18) {
+      const cheekY = 1 - Math.abs(y + 0.10) / 0.30;
+      x *= 1 + 0.10 * Math.max(0, cheekY);
+    }
+
+    // 6. Forehead dish — concave between eyes (horses have a "dish" profile)
+    if (y > 0.05 && y < 0.50 && z > 0.45 && z < 1.05 && Math.abs(x) < 0.32) {
+      const dx = 1 - Math.abs(x) / 0.32;
+      const dy = 1 - Math.abs(y - 0.27) / 0.27;
+      const dz = 1 - Math.abs(z - 0.75) / 0.30;
+      z -= 0.05 * dx * dy * dz;
+    }
+
+    // 7. Eye prominence — bulge on the sides above the forehead-dish level
+    const hEyeY = 0.28;
+    const hEyeXL = -0.30, hEyeXR = 0.30;
+    const hEyeXD = Math.min(Math.abs(x - hEyeXL), Math.abs(x - hEyeXR));
+    const hEyeYD = Math.abs(y - hEyeY);
+    if (hEyeYD < 0.10 && hEyeXD < 0.11 && z > 0.30 && z < 0.75) {
+      const ex = 1 - hEyeXD / 0.11;
+      const ey = 1 - hEyeYD / 0.10;
+      x += 0.045 * ex * ey * Math.sign(x);
+    }
+
+    // 8. Nostril dents at snout tip
+    if (Math.abs(z - 2.30) < 0.30 && Math.abs(x) > 0.04 && Math.abs(x) < 0.18 && Math.abs(y) < 0.16) {
+      const nx = 1 - Math.abs(Math.abs(x) - 0.11) / 0.07;
+      const nz = 1 - Math.abs(z - 2.30) / 0.30;
+      z -= 0.045 * Math.max(0, nx) * Math.max(0, nz);
+    }
+
+    // 9. Mouth line at snout tip (slight underside recess)
+    if (z > 1.90 && z < 2.50 && y > -0.35 && y < -0.18 && Math.abs(x) < 0.18) {
+      y -= 0.020;
+    }
+
+    // 10. Asymmetric noise
+    const n = noise(x * 2.1, y * 2.1, z * 2.1);
+    x += n * 0.045;
+    y += noise(x * 2.4 + 5, y * 2.4, z * 2.4) * 0.045;
+    z += noise(x * 2.4, y * 2.4, z * 2.4 + 9) * 0.05;
+
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* Pass 4 — Charcoal line shader (pure greyscale) */
+function makeCharcoalLineMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uJitter: { value: 0.022 },
+      uOpacity: { value: 1.0 },
+      uInk: { value: new THREE.Color('#0a0a0a') }
+    },
+    vertexShader: /* glsl */ `
+      attribute float aEdgeRand;
+      attribute float aTone;
+
+      varying float vEdgeRand;
+      varying float vTone;
+      varying float vDepth;
+
+      uniform float uJitter;
+
+      float hash(vec3 p) {
+        p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+        p *= 17.0;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+
+      // STATIC position-based displacement only. No time animation.
+      // The drawing should feel like a finished sketch on paper, not a
+      // jittering live wireframe. Lines have charcoal irregularity but
+      // they don't move frame-to-frame (no flicker).
+      vec3 jitter(vec3 pos) {
+        vec3 n = vec3(
+          hash(pos * 4.7) - 0.5,
+          hash(pos * 4.7 + vec3(1.3)) - 0.5,
+          hash(pos * 4.7 + vec3(2.7)) - 0.5
+        );
+        float strength = uJitter * (0.6 + aEdgeRand * 1.4);
+        return pos + n * strength;
+      }
+
+      void main() {
+        vEdgeRand = aEdgeRand;
+        vTone = aTone;
+        vec3 jittered = jitter(position);
+        vec4 mv = modelViewMatrix * vec4(jittered, 1.0);
+        vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      varying float vEdgeRand;
+      varying float vTone;
+      varying float vDepth;
+      uniform float uOpacity;
+      uniform vec3 uInk;
+
+      void main() {
+        // Variable per-edge alpha — charcoal pressure variation
+        float a = uOpacity * (0.65 + 0.35 * vEdgeRand);
+        // Per-figure hierarchy tone
+        a *= vTone;
+        // Gentler depth fade — keep all figures readable
+        float depthFade = 1.0 - smoothstep(5.0, 16.0, vDepth);
+        a *= 0.65 + 0.35 * depthFade;
+        // Depth-based greyscale — closer near-black, deeper mid-grey
+        vec3 col = mix(vec3(0.45), uInk, depthFade);
+        gl_FragColor = vec4(col, a);
+      }
+    `
+  });
+}
+
+/**
+ * Cross-contour construction lines from an already-deformed low-detail geometry.
+ * WireframeGeometry extracts all triangle edges from the sparse mesh — those
+ * become the sketch's "construction lines" (lat/long contours wrapping the
+ * volume). Only applied to heaviest figures where the source has internal
+ * anatomy detail (foreground head + horse).
+ */
+function makeCrossContour(lowDetailGeometry, jitterSeed) {
+  const wire = new THREE.WireframeGeometry(lowDetailGeometry);
+
+  const edgeRand = new Float32Array(wire.attributes.position.count);
+  const rng = mulberry32(jitterSeed);
+  for (let i = 0; i < wire.attributes.position.count; i += 2) {
+    const r = rng();
+    edgeRand[i] = r;
+    edgeRand[i + 1] = r;
+  }
+  wire.setAttribute('aEdgeRand', new THREE.BufferAttribute(edgeRand, 1));
+
+  const toneArr = new Float32Array(wire.attributes.position.count);
+  toneArr.fill(0.50); // construction lines lighter than primary contours
+  wire.setAttribute('aTone', new THREE.BufferAttribute(toneArr, 1));
+
+  const mat = makeCharcoalLineMaterial();
+  mat.uniforms.uOpacity.value = 0.45;
+  mat.uniforms.uJitter.value = 0.024;
+  mat.uniforms.uInk.value = new THREE.Color('#2c2c2c');
+  return new THREE.LineSegments(wire, mat);
+}
+
+/* Group constructor — empty container for hand-authored feature curves.
+   The deformed-sphere wireframe approach was producing abstract noise
+   instead of a concrete drawing, so we drop it entirely. Each figure is
+   now ONLY the hand-authored 3D curves added by addPortraitFeatures()
+   or addHorseFeatures(). Geometry param kept for API compatibility (the
+   feature-curve authoring uses head/horse local-space conventions). */
+function makeWireMesh(_geometry, _hierarchyTone, _jitterSeed) {
+  const group = new THREE.Group();
+  group.userData.materials = [];
+  return group;
+}
+
+/* Add a curve to a group with stacked restroke layers piled on top.
+   Each layer is the same curve with tiny per-control-point random offsets;
+   each successive layer is THINNER (lower opacity, more jitter, slightly
+   lighter ink) — like a pencil restroking the same line 3-5 times where
+   each pass gets lighter as you lift pressure. STATIC (position-based
+   hash only — no animation, no flicker). */
+function addRestrokedCurve(group, allMats, controlPoints, segments, opts = {}) {
+  const restrokeCount = opts.restrokeCount ?? 0;
+  const seedBase = opts.seed ?? 42;
+
+  // Primary stroke — full opacity, on-position
+  const primary = makeFeatureCurve(controlPoints, segments, opts);
+  group.add(primary.line);
+  allMats.push(primary.material);
+
+  if (restrokeCount === 0) return;
+
+  // Stacked restroke layers — each successively thinner.
+  // Gentler falloff lets many more layers stay visible:
+  //   r=0: 0.45, r=4: 0.24, r=8: 0.12, r=12: 0.06, r=15: 0.04 (floor)
+  const baseOpacity = opts.opacity ?? 0.85;
+  const baseJitter = opts.jitter ?? 0.012;
+  const MIN_OPACITY = 0.04;
+
+  for (let r = 0; r < restrokeCount; r++) {
+    const rng = mulberry32(seedBase + 10000 + r * 17);
+    // Offset varies so layers wobble through different positions;
+    // every 4th layer gets a larger offset (a "wild" pencil pass)
+    const wildBoost = (r % 4 === 3) ? 0.014 : 0;
+    const offsetMag = 0.010 + (r * 0.004) + wildBoost;
+    const offsetPoints = controlPoints.map(p => [
+      p[0] + (rng() - 0.5) * offsetMag,
+      p[1] + (rng() - 0.5) * offsetMag,
+      p[2] + (rng() - 0.5) * offsetMag * 0.4
+    ]);
+
+    // Geometric falloff with min-opacity floor
+    const calcOpacity = baseOpacity * 0.45 * Math.pow(0.85, r);
+    const restrokeOpacity = Math.max(calcOpacity, MIN_OPACITY);
+
+    // Each layer slightly more jittered — scratchier as the pencil
+    // pressure lifts and the hand wobbles
+    const restrokeJitter = baseJitter * (1.10 + r * 0.07);
+
+    // Inks lighten gradually with each layer
+    const inkShades = [
+      '#1c1c1c', '#242424', '#2c2c2c', '#343434',
+      '#3c3c3c', '#444444', '#4a4a4a', '#505050',
+      '#565656', '#5c5c5c', '#606060', '#646464',
+      '#686868', '#6c6c6c', '#707070', '#747474'
+    ];
+    const restrokeInk = inkShades[Math.min(r, inkShades.length - 1)];
+
+    const restroke = makeFeatureCurve(offsetPoints, segments, {
+      ...opts,
+      opacity: restrokeOpacity,
+      ink: restrokeInk,
+      jitter: restrokeJitter,
+      seed: seedBase + 11000 + r * 23
+    });
+    group.add(restroke.line);
+    allMats.push(restroke.material);
+  }
+}
+
+/* Build a Line from hand-authored 3D control points → a Catmull-Rom curve
+   sampled at N segments → BufferGeometry. Used for the anatomical feature
+   curves layered on top of the silhouette wireframes. */
+function makeFeatureCurve(controlPoints, segments, opts = {}) {
+  const tone = opts.tone ?? 1.0;
+  const opacity = opts.opacity ?? 0.95;
+  const ink = opts.ink ?? '#0a0a0a';
+  const jitter = opts.jitter ?? 0.014;
+  const closed = opts.closed ?? false;
+  const rngSeed = opts.seed ?? 42;
+
+  const vec3s = controlPoints.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+  const curve = new THREE.CatmullRomCurve3(vec3s, closed, 'centripetal', 0.5);
+  const pts = curve.getPoints(segments);
+
+  // Build as LINE_STRIP via BufferGeometry positions
+  const positions = new Float32Array(pts.length * 3);
+  pts.forEach((p, i) => {
+    positions[i * 3] = p.x;
+    positions[i * 3 + 1] = p.y;
+    positions[i * 3 + 2] = p.z;
+  });
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const edgeRand = new Float32Array(pts.length);
+  const rng = mulberry32(rngSeed);
+  for (let i = 0; i < pts.length; i++) edgeRand[i] = rng();
+  geo.setAttribute('aEdgeRand', new THREE.BufferAttribute(edgeRand, 1));
+
+  const toneArr = new Float32Array(pts.length);
+  toneArr.fill(tone);
+  geo.setAttribute('aTone', new THREE.BufferAttribute(toneArr, 1));
+
+  const mat = makeCharcoalLineMaterial();
+  mat.uniforms.uOpacity.value = opacity;
+  mat.uniforms.uJitter.value = jitter;
+  mat.uniforms.uInk.value = new THREE.Color(ink);
+
+  return { line: new THREE.Line(geo, mat), material: mat };
+}
+
+/* Pass C workhorse — tonal MASS via hatch clusters.
+   Places N short strokes within a 3D zone, each oriented along a primary
+   direction with random angle wobble + position within the zone box.
+   Reuses makeFeatureCurve under the hood — each stroke is a tiny 2-point
+   curve with the charcoal jitter shader. Result: dense piled hatches that
+   read as a tonal mass without becoming a solid black shape. */
+function addHatchMass(group, allMats, opts) {
+  const center      = opts.zoneCenter      || [0, 0, 0];
+  const size        = opts.zoneSize        || [1, 1, 1];
+  const count       = opts.strokeCount     || 50;
+  const lengthRange = opts.strokeLength    || [0.08, 0.18];
+  const direction   = opts.direction       || [0, -1, 0];
+  const dirJitter   = opts.directionJitter ?? 0.25;
+  const tone        = opts.tone            ?? 0.75;
+  const baseOpacity = opts.opacity         ?? 0.55;
+  const ink         = opts.ink             || '#1a1a1a';
+  const seed        = opts.seed            || 42;
+  const jitter      = opts.jitter          ?? 0.010;
+
+  // Normalize primary direction
+  const dLen = Math.hypot(direction[0], direction[1], direction[2]) || 1;
+  const dir = [direction[0]/dLen, direction[1]/dLen, direction[2]/dLen];
+
+  // Build a perpendicular vector for angle wobble
+  const perp = Math.abs(dir[1]) < 0.9
+    ? [-dir[1], dir[0], 0]
+    : [0, -dir[2], dir[1]];
+  const pLen = Math.hypot(perp[0], perp[1], perp[2]) || 1;
+  const perpN = [perp[0]/pLen, perp[1]/pLen, perp[2]/pLen];
+
+  const rng = mulberry32(seed);
+
+  for (let i = 0; i < count; i++) {
+    // Random position within zone box
+    const px = center[0] + (rng() - 0.5) * size[0];
+    const py = center[1] + (rng() - 0.5) * size[1];
+    const pz = center[2] + (rng() - 0.5) * size[2];
+
+    // Random length within range
+    const len = lengthRange[0] + rng() * (lengthRange[1] - lengthRange[0]);
+
+    // Direction with perpendicular wobble for hand-drawn variance
+    const wobble = (rng() - 0.5) * 2 * dirJitter;
+    const sd = [
+      dir[0] + perpN[0] * wobble,
+      dir[1] + perpN[1] * wobble,
+      dir[2] + perpN[2] * wobble
+    ];
+    const sdLen = Math.hypot(sd[0], sd[1], sd[2]) || 1;
+
+    const ex = px + (sd[0] / sdLen) * len;
+    const ey = py + (sd[1] / sdLen) * len;
+    const ez = pz + (sd[2] / sdLen) * len;
+
+    // Per-stroke opacity variance (charcoal pressure varies)
+    const op = Math.min(baseOpacity * (0.55 + rng() * 0.80), 1.0);
+
+    const stroke = makeFeatureCurve([[px, py, pz], [ex, ey, ez]], 6, {
+      tone, opacity: op, ink, jitter,
+      seed: seed + 1000 + i
+    });
+    group.add(stroke.line);
+    allMats.push(stroke.material);
+  }
+}
+
+/* Layer hand-authored 3D anatomical features onto a head group.
+   Each curve = a deliberate "drawn" line. The `density` opt scales how
+   much anatomical detail gets added:
+     'full'    — foreground figure: hair, brows, eyelids, iris, mouth
+                  corners, cheekbones, neck, shoulders, all of it
+     'medium'  — middle ghost: hairline + eyelids + light cheek shadow
+                  (NO iris, NO neck, fewer hair strokes)
+     'minimal' — rear ghost: nothing extra beyond base features
+                  (head reads as outline + eye sockets only) */
+function addPortraitFeatures(group, hierarchyTone, seed, opts = {}) {
+  const density = opts.density || 'full';
+  const allMats = group.userData?.materials || (group.userData.materials = []);
+  const T = hierarchyTone; // tone multiplier
+  const baseOp = T;
+
+  // Head outline — the primary silhouette curve. Starts at top of head,
+  // goes around the face profile to chin, back up to the top.
+  const outline = [
+    [-0.05, 1.00, 0.20],   // crown top
+    [-0.35, 0.90, 0.10],   // top-left of cranium
+    [-0.58, 0.55, 0.05],   // upper temple
+    [-0.62, 0.20, 0.10],   // temple
+    [-0.62, -0.10, 0.20],  // upper cheek
+    [-0.55, -0.40, 0.30],  // lower cheek
+    [-0.40, -0.65, 0.40],  // jaw corner
+    [-0.18, -0.85, 0.45],  // chin left
+    [0.00, -0.90, 0.48],   // chin point
+    [0.18, -0.85, 0.45],   // chin right
+    [0.40, -0.65, 0.40],
+    [0.55, -0.40, 0.30],
+    [0.62, -0.10, 0.20],
+    [0.62, 0.20, 0.10],
+    [0.58, 0.55, 0.05],
+    [0.35, 0.90, 0.10],
+    [0.05, 1.00, 0.20]
+  ];
+  // Head outline gets 2 restrokes — the silhouette is THE defining curve
+  addRestrokedCurve(group, allMats, outline, 80, {
+    tone: T, opacity: 0.95 * baseOp, ink: '#0a0a0a',
+    jitter: 0.014, seed: seed + 0,
+    restrokeCount: density === 'full' ? 16 : (density === 'medium' ? 8 : 0)
+  });
+
+  // Back-of-head outline (cranium continuation, shows from the side)
+  const backHead = [
+    [-0.05, 1.00, 0.20],
+    [-0.20, 0.95, -0.10],
+    [-0.30, 0.80, -0.30],
+    [-0.32, 0.55, -0.45],
+    [-0.28, 0.20, -0.50],
+    [-0.20, -0.05, -0.48]
+  ];
+  const bh = makeFeatureCurve(backHead, 40, {
+    tone: T, opacity: 0.55 * baseOp, ink: '#1a1a1a',
+    jitter: 0.014, seed: seed + 9
+  });
+  group.add(bh.line); allMats.push(bh.material);
+
+  // Left eye socket — closed oval, recessed
+  const leftEye = [
+    [-0.42, 0.04, 0.42],
+    [-0.34, 0.10, 0.56],
+    [-0.22, 0.07, 0.62],
+    [-0.18, 0.00, 0.60],
+    [-0.26, -0.05, 0.54],
+    [-0.40, -0.02, 0.46]
+  ];
+  addRestrokedCurve(group, allMats, leftEye, 32, {
+    tone: T, opacity: 0.85 * baseOp, ink: '#0a0a0a',
+    jitter: 0.012, closed: true, seed: seed + 1,
+    restrokeCount: density === 'full' ? 16 : (density === 'medium' ? 8 : 0)
+  });
+
+  // Right eye socket
+  const rightEye = [
+    [0.18, 0.00, 0.60],
+    [0.22, 0.07, 0.62],
+    [0.34, 0.10, 0.56],
+    [0.42, 0.04, 0.42],
+    [0.40, -0.02, 0.46],
+    [0.26, -0.05, 0.54]
+  ];
+  addRestrokedCurve(group, allMats, rightEye, 32, {
+    tone: T, opacity: 0.85 * baseOp, ink: '#0a0a0a',
+    jitter: 0.012, closed: true, seed: seed + 2,
+    restrokeCount: density === 'full' ? 16 : (density === 'medium' ? 8 : 0)
+  });
+
+  // Brow ridge — a single curve across both brows
+  const brow = [
+    [-0.55, 0.18, 0.36],
+    [-0.40, 0.22, 0.52],
+    [-0.20, 0.20, 0.62],
+    [0.00, 0.21, 0.66],
+    [0.20, 0.20, 0.62],
+    [0.40, 0.22, 0.52],
+    [0.55, 0.18, 0.36]
+  ];
+  addRestrokedCurve(group, allMats, brow, 36, {
+    tone: T, opacity: 0.75 * baseOp, ink: '#141414',
+    jitter: 0.014, seed: seed + 3,
+    restrokeCount: density === 'full' ? 16 : 0
+  });
+
+  // Nose ridge — top of bridge down to tip
+  const nose = [
+    [0.00, 0.16, 0.62],
+    [-0.02, 0.05, 0.68],
+    [-0.01, -0.08, 0.74],
+    [0.00, -0.20, 0.74],
+    [0.02, -0.28, 0.66]
+  ];
+  addRestrokedCurve(group, allMats, nose, 28, {
+    tone: T, opacity: 0.80 * baseOp, ink: '#0a0a0a',
+    jitter: 0.012, seed: seed + 4,
+    restrokeCount: density === 'full' ? 16 : 0
+  });
+
+  // Nostril notches — two tiny arcs at base of nose
+  const leftNostril = [
+    [-0.10, -0.26, 0.58],
+    [-0.06, -0.30, 0.62],
+    [-0.02, -0.26, 0.66]
+  ];
+  const ln = makeFeatureCurve(leftNostril, 16, {
+    tone: T, opacity: 0.62 * baseOp, ink: '#1a1a1a',
+    jitter: 0.010, seed: seed + 5
+  });
+  group.add(ln.line); allMats.push(ln.material);
+
+  const rightNostril = [
+    [0.02, -0.26, 0.66],
+    [0.06, -0.30, 0.62],
+    [0.10, -0.26, 0.58]
+  ];
+  const rn = makeFeatureCurve(rightNostril, 16, {
+    tone: T, opacity: 0.62 * baseOp, ink: '#1a1a1a',
+    jitter: 0.010, seed: seed + 6
+  });
+  group.add(rn.line); allMats.push(rn.material);
+
+  // Mouth line — horizontal with slight curve
+  const mouth = [
+    [-0.20, -0.42, 0.50],
+    [-0.10, -0.43, 0.56],
+    [0.00, -0.42, 0.58],
+    [0.10, -0.43, 0.56],
+    [0.20, -0.42, 0.50]
+  ];
+  addRestrokedCurve(group, allMats, mouth, 24, {
+    tone: T, opacity: 0.78 * baseOp, ink: '#0a0a0a',
+    jitter: 0.012, seed: seed + 7,
+    restrokeCount: density === 'full' ? 16 : 0
+  });
+
+  // Jaw line — chin curve from one cheek to the other
+  const jaw = [
+    [-0.55, -0.20, 0.20],
+    [-0.45, -0.50, 0.36],
+    [-0.25, -0.78, 0.48],
+    [0.00, -0.88, 0.52],
+    [0.25, -0.78, 0.48],
+    [0.45, -0.50, 0.36],
+    [0.55, -0.20, 0.20]
+  ];
+  const ja = makeFeatureCurve(jaw, 40, {
+    tone: T, opacity: 0.65 * baseOp, ink: '#141414',
+    jitter: 0.014, seed: seed + 8
+  });
+  group.add(ja.line); allMats.push(ja.material);
+
+  /* ----------- Pass A — anatomical density ----------- */
+  if (density === 'minimal') return; // rear ghost: nothing extra
+
+  // Hairline + eyelids + light cheek shadow run for both 'medium' + 'full'
+  {
+    // Hairline — where the cranium top meets the hair, a slight scallop
+    const hairline = [
+      [-0.40, 0.80, 0.15],
+      [-0.28, 0.75, 0.30],
+      [-0.10, 0.72, 0.42],
+      [0.10, 0.72, 0.42],
+      [0.28, 0.75, 0.30],
+      [0.40, 0.80, 0.15]
+    ];
+    const hl = makeFeatureCurve(hairline, 32, {
+      tone: T, opacity: 0.62 * baseOp, ink: '#1a1a1a',
+      jitter: 0.013, seed: seed + 11
+    });
+    group.add(hl.line); allMats.push(hl.material);
+
+    // Eyelid line above each eye socket — a softer curve sitting on top
+    const leftLid = [
+      [-0.42, 0.08, 0.44],
+      [-0.30, 0.13, 0.58],
+      [-0.20, 0.10, 0.61]
+    ];
+    const rightLid = [
+      [0.20, 0.10, 0.61],
+      [0.30, 0.13, 0.58],
+      [0.42, 0.08, 0.44]
+    ];
+    [leftLid, rightLid].forEach((pts, i) => {
+      const ld = makeFeatureCurve(pts, 18, {
+        tone: T, opacity: 0.68 * baseOp, ink: '#0a0a0a',
+        jitter: 0.011, seed: seed + 50 + i
+      });
+      group.add(ld.line); allMats.push(ld.material);
+    });
+
+    // Light cheek shadow — single short curve under each cheek (always)
+    const lCheekLight = [[-0.48, -0.12, 0.32], [-0.40, -0.24, 0.40]];
+    const rCheekLight = [[0.48, -0.12, 0.32], [0.40, -0.24, 0.40]];
+    [lCheekLight, rCheekLight].forEach((pts, i) => {
+      const ck = makeFeatureCurve(pts, 8, {
+        tone: T, opacity: 0.42 * baseOp, ink: '#1a1a1a',
+        jitter: 0.012, seed: seed + 75 + i
+      });
+      group.add(ck.line); allMats.push(ck.material);
+    });
+  }
+
+  if (density !== 'full') return; // medium stops here; only full continues
+
+  // Full density: hair scribble, brow furrow, iris, mouth corners,
+  // extra cheek shadows, neck, shoulder. Foreground figure only.
+  {
+    // Hair scribble — 10 downward strokes from crown over upper head
+    for (let i = 0; i < 10; i++) {
+      const r = mulberry32(seed + 20 + i);
+      const startX = -0.45 + (i / 9) * 0.90 + (r() - 0.5) * 0.04;
+      const startY = 0.95 + (r() - 0.5) * 0.08;
+      const startZ = 0.05 + (r() - 0.5) * 0.10;
+      const len = 0.45 + r() * 0.20;
+      const wobble = (r() - 0.5) * 0.08;
+      const hair = [
+        [startX, startY, startZ],
+        [startX + wobble * 0.5, startY - len * 0.4, startZ - 0.02],
+        [startX + wobble, startY - len, startZ - 0.04]
+      ];
+      const h = makeFeatureCurve(hair, 14, {
+        tone: T, opacity: (0.40 + r() * 0.30) * baseOp, ink: '#1a1a1a',
+        jitter: 0.014, seed: seed + 30 + i
+      });
+      group.add(h.line); allMats.push(h.material);
+    }
+
+    // Brow furrow — 2 short vertical lines between eyes
+    const furrow1 = [[-0.06, 0.22, 0.62], [-0.07, 0.10, 0.66]];
+    const furrow2 = [[0.06, 0.22, 0.62], [0.07, 0.10, 0.66]];
+    [furrow1, furrow2].forEach((pts, i) => {
+      const f = makeFeatureCurve(pts, 10, {
+        tone: T, opacity: 0.55 * baseOp, ink: '#141414',
+        jitter: 0.010, seed: seed + 40 + i
+      });
+      group.add(f.line); allMats.push(f.material);
+    });
+
+    // Iris suggestion — small dot/circle inside each eye socket
+    const leftIris = [
+      [-0.30, 0.03, 0.59],
+      [-0.27, 0.05, 0.60],
+      [-0.27, 0.01, 0.60],
+      [-0.30, 0.00, 0.59],
+      [-0.32, 0.02, 0.58]
+    ];
+    const rightIris = [
+      [0.30, 0.03, 0.59],
+      [0.32, 0.05, 0.60],
+      [0.32, 0.01, 0.60],
+      [0.30, 0.00, 0.59],
+      [0.28, 0.02, 0.58]
+    ];
+    [leftIris, rightIris].forEach((pts, i) => {
+      addRestrokedCurve(group, allMats, pts, 16, {
+        tone: T, opacity: 0.78 * baseOp, ink: '#000000',
+        jitter: 0.007, closed: true, seed: seed + 60 + i,
+        restrokeCount: 8 // iris dots stacked thick for dark eye centers
+      });
+    });
+
+    // Corner-of-mouth marks — short curves at each mouth edge
+    const lMouthCorner = [[-0.22, -0.40, 0.48], [-0.26, -0.45, 0.42]];
+    const rMouthCorner = [[0.22, -0.40, 0.48], [0.26, -0.45, 0.42]];
+    [lMouthCorner, rMouthCorner].forEach((pts, i) => {
+      const mc = makeFeatureCurve(pts, 8, {
+        tone: T, opacity: 0.55 * baseOp, ink: '#141414',
+        jitter: 0.010, seed: seed + 70 + i
+      });
+      group.add(mc.line); allMats.push(mc.material);
+    });
+
+    // Extra cheekbone shadow strokes (foreground-figure detail)
+    const lCheek2 = [[-0.45, -0.18, 0.34], [-0.38, -0.28, 0.42]];
+    const rCheek2 = [[0.45, -0.18, 0.34], [0.38, -0.28, 0.42]];
+    [lCheek2, rCheek2].forEach((pts, i) => {
+      const ck = makeFeatureCurve(pts, 8, {
+        tone: T, opacity: 0.42 * baseOp, ink: '#1a1a1a',
+        jitter: 0.012, seed: seed + 80 + i
+      });
+      group.add(ck.line); allMats.push(ck.material);
+    });
+
+    /* ----------- Pass F — anatomical micro-details ----------- */
+
+    // Eyebrow hairs — 14 short strokes along each brow ridge
+    const browHairsLeft = [
+      [[-0.52, 0.20, 0.38], [-0.54, 0.26, 0.38]],
+      [[-0.44, 0.21, 0.46], [-0.45, 0.28, 0.45]],
+      [[-0.37, 0.22, 0.52], [-0.38, 0.29, 0.51]],
+      [[-0.30, 0.22, 0.57], [-0.30, 0.29, 0.57]],
+      [[-0.24, 0.22, 0.60], [-0.24, 0.29, 0.60]],
+      [[-0.18, 0.22, 0.62], [-0.18, 0.28, 0.62]],
+      [[-0.10, 0.21, 0.63], [-0.08, 0.27, 0.63]]
+    ];
+    const browHairsRight = browHairsLeft.map(([a, b]) => [
+      [-a[0], a[1], a[2]], [-b[0], b[1], b[2]]
+    ]);
+    [...browHairsLeft, ...browHairsRight].forEach((pts, i) => {
+      const bh = makeFeatureCurve(pts, 6, {
+        tone: T, opacity: 0.78 * baseOp, ink: '#0a0a0a',
+        jitter: 0.008, seed: seed + 500 + i
+      });
+      group.add(bh.line); allMats.push(bh.material);
+    });
+
+    // Eyelashes — short upward marks above each eyelid
+    const lashes = [
+      // Left eye
+      [[-0.40, 0.12, 0.46], [-0.41, 0.18, 0.46]],
+      [[-0.36, 0.13, 0.52], [-0.37, 0.20, 0.52]],
+      [[-0.32, 0.14, 0.56], [-0.33, 0.21, 0.56]],
+      [[-0.28, 0.14, 0.59], [-0.28, 0.21, 0.59]],
+      [[-0.24, 0.13, 0.60], [-0.24, 0.20, 0.60]],
+      [[-0.20, 0.12, 0.60], [-0.20, 0.19, 0.60]],
+      // Right eye (mirror)
+      [[0.20, 0.12, 0.60], [0.20, 0.19, 0.60]],
+      [[0.24, 0.13, 0.60], [0.24, 0.20, 0.60]],
+      [[0.28, 0.14, 0.59], [0.28, 0.21, 0.59]],
+      [[0.32, 0.14, 0.56], [0.33, 0.21, 0.56]],
+      [[0.36, 0.13, 0.52], [0.37, 0.20, 0.52]],
+      [[0.40, 0.12, 0.46], [0.41, 0.18, 0.46]]
+    ];
+    lashes.forEach((pts, i) => {
+      const ls = makeFeatureCurve(pts, 5, {
+        tone: T, opacity: 0.82 * baseOp, ink: '#0a0a0a',
+        jitter: 0.006, seed: seed + 600 + i
+      });
+      group.add(ls.line); allMats.push(ls.material);
+    });
+
+    // Upper lip — cupid's bow above the existing mouth line
+    const upperLip = [
+      [-0.20, -0.38, 0.50],
+      [-0.10, -0.36, 0.56],
+      [-0.04, -0.38, 0.59],
+      [0.00, -0.41, 0.60],
+      [0.04, -0.38, 0.59],
+      [0.10, -0.36, 0.56],
+      [0.20, -0.38, 0.50]
+    ];
+    addRestrokedCurve(group, allMats, upperLip, 28, {
+      tone: T, opacity: 0.72 * baseOp, ink: '#0f0f0f',
+      jitter: 0.010, seed: seed + 700, restrokeCount: 2
+    });
+
+    // Lower lip — fuller curve below mouth line
+    const lowerLip = [
+      [-0.18, -0.45, 0.48],
+      [-0.08, -0.50, 0.55],
+      [0.00, -0.52, 0.57],
+      [0.08, -0.50, 0.55],
+      [0.18, -0.45, 0.48]
+    ];
+    addRestrokedCurve(group, allMats, lowerLip, 24, {
+      tone: T, opacity: 0.66 * baseOp, ink: '#161616',
+      jitter: 0.012, seed: seed + 750, restrokeCount: 2
+    });
+
+    // Iris pupil dots — small dark center inside each iris
+    const leftPupil = [
+      [-0.30, 0.03, 0.605],
+      [-0.295, 0.035, 0.610],
+      [-0.295, 0.025, 0.610],
+      [-0.30, 0.02, 0.605]
+    ];
+    const rightPupil = leftPupil.map(p => [-p[0], p[1], p[2]]);
+    [leftPupil, rightPupil].forEach((pts, i) => {
+      addRestrokedCurve(group, allMats, pts, 12, {
+        tone: T, opacity: 0.96 * baseOp, ink: '#000000',
+        jitter: 0.004, closed: true,
+        seed: seed + 800 + i, restrokeCount: 3
+      });
+    });
+
+    /* ----------- Pass G — searching / false-start marks ----------- */
+    // Lines that begin a feature and stop mid-form. Slightly off-position
+    // from actual features. The "searching pencil" energy of the source.
+    const falseStarts = [
+      // Left eye false start (initial sketch attempt, slightly off)
+      [[-0.46, 0.10, 0.40], [-0.38, 0.12, 0.50]],
+      // Right eye false start
+      [[0.20, 0.02, 0.58], [0.28, 0.08, 0.60]],
+      // Jaw false start (initial sketch line, slightly inside actual jaw)
+      [[-0.35, -0.35, 0.40], [-0.30, -0.55, 0.44]],
+      // Cheek line that doesn't complete
+      [[-0.42, -0.05, 0.34], [-0.38, -0.18, 0.38]],
+      // Brow false start (right side)
+      [[0.50, 0.18, 0.40], [0.40, 0.19, 0.48]],
+      // Hairline false start
+      [[-0.45, 0.55, 0.15], [-0.35, 0.58, 0.25]],
+      // Mouth corner false start
+      [[-0.28, -0.45, 0.42], [-0.22, -0.42, 0.48]],
+      // Forehead line attempt
+      [[0.20, 0.45, 0.45], [0.30, 0.40, 0.40]],
+      // Nose ridge false start (offset from actual)
+      [[0.02, 0.18, 0.58], [0.04, 0.08, 0.65]],
+      // Chin false start
+      [[0.15, -0.78, 0.45], [0.05, -0.83, 0.50]],
+      // Cheek shadow false start
+      [[-0.50, -0.10, 0.30], [-0.46, -0.05, 0.36]],
+      // Lip false start
+      [[0.10, -0.40, 0.55], [0.15, -0.42, 0.52]]
+    ];
+    falseStarts.forEach((pts, i) => {
+      const fs = makeFeatureCurve(pts, 8, {
+        tone: T, opacity: 0.45 * baseOp, ink: '#1a1a1a',
+        jitter: 0.018, seed: seed + 950 + i
+      });
+      group.add(fs.line); allMats.push(fs.material);
+    });
+
+    // Restart marks — 3 broken lines (segment, gap, segment)
+    const restarts = [
+      // A: cheekbone attempt with gap
+      [[[-0.50, 0.05, 0.30], [-0.45, 0.02, 0.34]], [[-0.42, -0.02, 0.36], [-0.38, -0.06, 0.38]]],
+      // B: brow attempt with gap
+      [[[-0.20, 0.24, 0.62], [-0.15, 0.23, 0.63]], [[-0.08, 0.22, 0.63], [-0.02, 0.22, 0.63]]],
+      // C: jaw attempt with gap
+      [[[-0.20, -0.78, 0.46], [-0.10, -0.85, 0.50]], [[0.00, -0.88, 0.52], [0.10, -0.86, 0.51]]]
+    ];
+    restarts.forEach((segs, i) => {
+      segs.forEach((pts, j) => {
+        const rs = makeFeatureCurve(pts, 6, {
+          tone: T, opacity: 0.52 * baseOp, ink: '#161616',
+          jitter: 0.012, seed: seed + 970 + i * 10 + j
+        });
+        group.add(rs.line); allMats.push(rs.material);
+      });
+    });
+
+    // Neck — descending curve from chin into the body below the frame
+    const neckL = [
+      [-0.28, -0.85, 0.40],
+      [-0.32, -1.10, 0.30],
+      [-0.36, -1.40, 0.20]
+    ];
+    const neckR = [
+      [0.28, -0.85, 0.40],
+      [0.32, -1.10, 0.30],
+      [0.36, -1.40, 0.20]
+    ];
+    [neckL, neckR].forEach((pts, i) => {
+      const nk = makeFeatureCurve(pts, 18, {
+        tone: T, opacity: 0.50 * baseOp, ink: '#1a1a1a',
+        jitter: 0.014, seed: seed + 90 + i
+      });
+      group.add(nk.line); allMats.push(nk.material);
+    });
+
+    // Shoulder hint — short horizontal-ish curve at base of neck
+    const shoulder = [
+      [-0.60, -1.35, 0.15],
+      [-0.36, -1.40, 0.20],
+      [-0.10, -1.42, 0.22],
+      [0.10, -1.42, 0.22],
+      [0.36, -1.40, 0.20],
+      [0.60, -1.35, 0.15]
+    ];
+    const sh = makeFeatureCurve(shoulder, 32, {
+      tone: T, opacity: 0.42 * baseOp, ink: '#1a1a1a',
+      jitter: 0.014, seed: seed + 100
+    });
+    group.add(sh.line); allMats.push(sh.material);
+  }
+}
+
+/* Horse-specific features: outline, ear edges, eye, nostril, mouth, mane.
+   Local axes: +z = snout direction, +y = up. */
+function addHorseFeatures(group, hierarchyTone, seed) {
+  const allMats = group.userData?.materials || (group.userData.materials = []);
+  const T = hierarchyTone;
+
+  // Horse head outline — top of cranium, around ears base, down to snout
+  // tip, back along underside of jaw, up to back of head.
+  const outline = [
+    [-0.35, 0.50, -0.30],  // back of head top
+    [-0.40, 0.30, -0.45],  // back of skull
+    [-0.30, 0.05, -0.50],  // back of jowl
+    [-0.18, -0.15, -0.40],
+    [-0.20, -0.28, 0.20],  // jaw underside, going forward
+    [-0.18, -0.32, 0.80],
+    [-0.14, -0.30, 1.40],
+    [-0.10, -0.25, 1.90],
+    [-0.05, -0.20, 2.25],
+    [0.00, -0.10, 2.42],   // snout tip
+    [0.05, 0.05, 2.40],
+    [0.05, 0.18, 2.30],    // top of snout, going back
+    [0.02, 0.28, 1.80],
+    [0.00, 0.38, 1.20],
+    [-0.02, 0.42, 0.60],
+    [-0.05, 0.48, 0.00],   // forehead between ears
+    [-0.15, 0.55, -0.20]   // back to start area
+  ];
+  // Horse outline — heavily restroked silhouette
+  addRestrokedCurve(group, allMats, outline, 100, {
+    tone: T, opacity: 0.92 * T, ink: '#0a0a0a',
+    jitter: 0.014, seed: seed + 0, restrokeCount: 16
+  });
+
+  // Left ear — V-shape from base up to point and back down
+  const leftEar = [
+    [-0.42, 0.55, -0.10],
+    [-0.32, 0.95, -0.18],
+    [-0.18, 0.55, -0.20]
+  ];
+  addRestrokedCurve(group, allMats, leftEar, 18, {
+    tone: T, opacity: 0.85 * T, ink: '#0a0a0a',
+    jitter: 0.012, seed: seed + 1, restrokeCount: 8
+  });
+
+  // Right ear (further from camera, slightly lighter)
+  const rightEar = [
+    [0.20, 0.55, -0.22],
+    [0.30, 0.95, -0.22],
+    [0.40, 0.55, -0.12]
+  ];
+  addRestrokedCurve(group, allMats, rightEar, 18, {
+    tone: T, opacity: 0.70 * T, ink: '#141414',
+    jitter: 0.012, seed: seed + 2, restrokeCount: 8
+  });
+
+  // Eye — closed almond shape on visible side (the side facing camera).
+  // Horse is rotated so its left side faces the camera in scene.
+  const eye = [
+    [-0.34, 0.28, 0.40],
+    [-0.40, 0.32, 0.52],
+    [-0.34, 0.30, 0.62],
+    [-0.28, 0.26, 0.56],
+    [-0.30, 0.25, 0.46]
+  ];
+  addRestrokedCurve(group, allMats, eye, 24, {
+    tone: T, opacity: 0.78 * T, ink: '#0a0a0a',
+    jitter: 0.010, closed: true, seed: seed + 3, restrokeCount: 12
+  });
+
+  // Nostril — almond at snout tip
+  const nostril = [
+    [-0.12, 0.02, 2.20],
+    [-0.16, 0.06, 2.28],
+    [-0.12, 0.04, 2.34],
+    [-0.08, 0.00, 2.28]
+  ];
+  const no = makeFeatureCurve(nostril, 18, {
+    tone: T, opacity: 0.74 * T, ink: '#0a0a0a',
+    jitter: 0.010, closed: true, seed: seed + 4
+  });
+  group.add(no.line); allMats.push(no.material);
+
+  // Mouth line at snout tip — short curve along underside
+  const mouth = [
+    [-0.15, -0.20, 2.10],
+    [-0.05, -0.24, 2.28],
+    [0.05, -0.22, 2.32]
+  ];
+  addRestrokedCurve(group, allMats, mouth, 18, {
+    tone: T, opacity: 0.68 * T, ink: '#141414',
+    jitter: 0.012, seed: seed + 5, restrokeCount: 8
+  });
+
+  // Top-of-head ridge — from between ears down toward snout
+  const topRidge = [
+    [-0.05, 0.55, -0.20],
+    [-0.02, 0.50, 0.20],
+    [0.00, 0.45, 0.60],
+    [0.00, 0.40, 1.00],
+    [0.00, 0.30, 1.50],
+    [0.00, 0.20, 1.95]
+  ];
+  const tr = makeFeatureCurve(topRidge, 36, {
+    tone: T, opacity: 0.60 * T, ink: '#1a1a1a',
+    jitter: 0.013, seed: seed + 6
+  });
+  group.add(tr.line); allMats.push(tr.material);
+
+  // Underside-of-jaw line
+  const jaw = [
+    [-0.20, -0.05, 0.20],
+    [-0.18, -0.20, 0.80],
+    [-0.14, -0.28, 1.40],
+    [-0.10, -0.28, 1.90]
+  ];
+  const ja = makeFeatureCurve(jaw, 28, {
+    tone: T, opacity: 0.55 * T, ink: '#1a1a1a',
+    jitter: 0.013, seed: seed + 7
+  });
+  group.add(ja.line); allMats.push(ja.material);
+
+  /* ----------- Pass A — horse anatomical density ----------- */
+
+  // Ear interior lines — inner V inside each outer ear
+  const leftEarInner = [
+    [-0.36, 0.60, -0.13],
+    [-0.32, 0.85, -0.18],
+    [-0.24, 0.60, -0.20]
+  ];
+  const rightEarInner = [
+    [0.24, 0.60, -0.21],
+    [0.30, 0.85, -0.22],
+    [0.36, 0.60, -0.14]
+  ];
+  [leftEarInner, rightEarInner].forEach((pts, i) => {
+    const ei = makeFeatureCurve(pts, 14, {
+      tone: T, opacity: 0.60 * T, ink: '#141414',
+      jitter: 0.010, seed: seed + 20 + i
+    });
+    group.add(ei.line); allMats.push(ei.material);
+  });
+
+  // Eyelid line — softer curve above/below the eye
+  const eyelidTop = [
+    [-0.34, 0.32, 0.42],
+    [-0.40, 0.34, 0.52],
+    [-0.34, 0.32, 0.60]
+  ];
+  const el = makeFeatureCurve(eyelidTop, 18, {
+    tone: T, opacity: 0.55 * T, ink: '#141414',
+    jitter: 0.010, seed: seed + 24
+  });
+  group.add(el.line); allMats.push(el.material);
+
+  // Iris — small dot at center of eye
+  const iris = [
+    [-0.36, 0.29, 0.51],
+    [-0.34, 0.30, 0.52],
+    [-0.34, 0.28, 0.52],
+    [-0.36, 0.27, 0.51],
+    [-0.38, 0.28, 0.51]
+  ];
+  addRestrokedCurve(group, allMats, iris, 14, {
+    tone: T, opacity: 0.85 * T, ink: '#000000',
+    jitter: 0.006, closed: true, seed: seed + 25, restrokeCount: 8
+  });
+
+  // Nostril interior — small dark curve inside the nostril shape
+  const nostrilInner = [
+    [-0.10, 0.04, 2.26],
+    [-0.11, 0.05, 2.30],
+    [-0.10, 0.05, 2.32]
+  ];
+  const ni = makeFeatureCurve(nostrilInner, 12, {
+    tone: T, opacity: 0.78 * T, ink: '#000000',
+    jitter: 0.006, seed: seed + 26
+  });
+  group.add(ni.line); allMats.push(ni.material);
+
+  // Mouth corner detail
+  const mouthCorner = [[-0.15, -0.22, 2.06], [-0.20, -0.18, 2.00]];
+  const mc = makeFeatureCurve(mouthCorner, 8, {
+    tone: T, opacity: 0.55 * T, ink: '#141414',
+    jitter: 0.010, seed: seed + 27
+  });
+  group.add(mc.line); allMats.push(mc.material);
+
+  // Jaw/cheek shadow line — diagonal stroke down the cheek
+  const jawShadow = [
+    [-0.22, 0.05, 0.40],
+    [-0.20, -0.10, 0.70],
+    [-0.18, -0.20, 1.05]
+  ];
+  const js = makeFeatureCurve(jawShadow, 22, {
+    tone: T, opacity: 0.45 * T, ink: '#1a1a1a',
+    jitter: 0.013, seed: seed + 28
+  });
+  group.add(js.line); allMats.push(js.material);
+
+  // Brow above eye — a short curve
+  const horseBrow = [
+    [-0.42, 0.40, 0.38],
+    [-0.36, 0.42, 0.52],
+    [-0.28, 0.40, 0.62]
+  ];
+  const hb = makeFeatureCurve(horseBrow, 18, {
+    tone: T, opacity: 0.52 * T, ink: '#141414',
+    jitter: 0.011, seed: seed + 29
+  });
+  group.add(hb.line); allMats.push(hb.material);
+
+  // Dense mane — 12 diagonal strokes across top of neck (was 4)
+  for (let i = 0; i < 12; i++) {
+    const r = mulberry32(seed + 100 + i);
+    const startX = -0.15 + (r() - 0.5) * 0.30;
+    const startY = 0.50 + (r() - 0.5) * 0.10;
+    const startZ = -0.30 - (i / 11) * 0.75 + (r() - 0.5) * 0.05;
+    const len = 0.18 + r() * 0.14;
+    const angle = 0.10 + r() * 0.15; // diagonal down-back
+    const mane = [
+      [startX, startY, startZ],
+      [startX + angle * 0.5, startY - len * 0.5, startZ - 0.05],
+      [startX + angle, startY - len, startZ - 0.10]
+    ];
+    const mn = makeFeatureCurve(mane, 12, {
+      tone: T, opacity: (0.45 + r() * 0.30) * T, ink: '#1a1a1a',
+      jitter: 0.014, seed: seed + 200 + i
+    });
+    group.add(mn.line); allMats.push(mn.material);
+  }
+
+  /* ----------- Pass F — horse anatomical micro-details ----------- */
+
+  // Muzzle whiskers — 10 short marks at snout
+  for (let i = 0; i < 10; i++) {
+    const r = mulberry32(seed + 700 + i);
+    const sideSign = i < 5 ? -1 : 1;
+    const baseX = sideSign * (0.08 + r() * 0.12);
+    const baseZ = 2.05 + (r() - 0.5) * 0.40;
+    const baseY = -0.04 + (r() - 0.5) * 0.10;
+    const len = 0.06 + r() * 0.07;
+    const wobbleY = (r() - 0.5) * 0.02;
+    const whisker = [
+      [baseX, baseY, baseZ],
+      [baseX + sideSign * len * 0.6, baseY + wobbleY, baseZ + len * 0.4]
+    ];
+    const wh = makeFeatureCurve(whisker, 5, {
+      tone: T, opacity: 0.55 * T, ink: '#1a1a1a',
+      jitter: 0.008, seed: seed + 800 + i
+    });
+    group.add(wh.line); allMats.push(wh.material);
+  }
+
+  // Eye lashes — short marks above the horse eye
+  const horseLashes = [
+    [[-0.42, 0.34, 0.42], [-0.42, 0.40, 0.43]],
+    [[-0.40, 0.36, 0.50], [-0.41, 0.42, 0.51]],
+    [[-0.37, 0.36, 0.56], [-0.38, 0.43, 0.57]],
+    [[-0.33, 0.35, 0.60], [-0.34, 0.42, 0.61]],
+    [[-0.29, 0.34, 0.62], [-0.30, 0.41, 0.62]]
+  ];
+  horseLashes.forEach((pts, i) => {
+    const ls = makeFeatureCurve(pts, 5, {
+      tone: T, opacity: 0.70 * T, ink: '#0a0a0a',
+      jitter: 0.007, seed: seed + 900 + i
+    });
+    group.add(ls.line); allMats.push(ls.material);
+  });
+
+  // Forelock — tuft of mane falling forward between ears
+  for (let i = 0; i < 7; i++) {
+    const r = mulberry32(seed + 1000 + i);
+    const startX = -0.08 + (r() - 0.5) * 0.22;
+    const startY = 0.55 + (r() - 0.5) * 0.10;
+    const startZ = 0.05 + (r() - 0.5) * 0.18;
+    const len = 0.22 + r() * 0.14;
+    const fall = -len * (0.55 + r() * 0.40);
+    const wobble = (r() - 0.5) * 0.06;
+    const forelock = [
+      [startX, startY, startZ],
+      [startX + wobble * 0.5, startY + fall * 0.5, startZ + len * 0.25],
+      [startX + wobble, startY + fall, startZ + len * 0.45]
+    ];
+    const fl = makeFeatureCurve(forelock, 12, {
+      tone: T, opacity: 0.65 * T, ink: '#0a0a0a',
+      jitter: 0.012, seed: seed + 1100 + i
+    });
+    group.add(fl.line); allMats.push(fl.material);
+  }
+
+  // Lip / nose-bridge separator line at snout tip
+  const lipLine = [
+    [-0.22, -0.08, 2.18],
+    [-0.10, -0.12, 2.30],
+    [0.05, -0.10, 2.34]
+  ];
+  const ll = makeFeatureCurve(lipLine, 16, {
+    tone: T, opacity: 0.58 * T, ink: '#141414',
+    jitter: 0.010, seed: seed + 1200
+  });
+  group.add(ll.line); allMats.push(ll.material);
+}
+
+/* Pass 7 — Tonal hierarchy + place 4 figures */
+const figures = [];
+
+{
+  // Head 1 — foreground left, heaviest. FULL anatomical density.
+  const geo = makeHead(1, { detail: 36, noise: 0.055, jaw: 0.46 });
+  const m = makeWireMesh(geo, 1.0, 11);
+  addPortraitFeatures(m, 1.0, 110, { density: 'full' });
+
+  // Pass C — dense hair mass via hatch clusters.
+  // Two overlapping passes at different angles for cross-hatched darkness.
+  // Primary vertical pass (the dominant strokes):
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0.0, 0.82, 0.10],
+    zoneSize:   [1.20, 0.50, 0.35],
+    strokeCount: 70,
+    strokeLength: [0.18, 0.34],
+    direction: [0.05, -1, 0.05],
+    directionJitter: 0.22,
+    tone: 0.95, opacity: 0.55, ink: '#0a0a0a',
+    jitter: 0.014, seed: 1100
+  });
+  // Secondary diagonal pass (cross-hatching for darker mass):
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.05, 0.78, 0.05],
+    zoneSize:   [1.10, 0.42, 0.28],
+    strokeCount: 45,
+    strokeLength: [0.14, 0.26],
+    direction: [-0.35, -1, 0],
+    directionJitter: 0.20,
+    tone: 0.90, opacity: 0.45, ink: '#141414',
+    jitter: 0.014, seed: 1200
+  });
+
+  /* ----------- Pass D — anatomical shadow masses ----------- */
+  // Universal portrait shadow zones — give the face VOLUME.
+  // Each is a hatch cluster that reads as shaded mass.
+
+  // Left eye socket interior (recessed shadow inside the orbit)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.30, 0.02, 0.55],
+    zoneSize:   [0.26, 0.16, 0.10],
+    strokeCount: 22,
+    strokeLength: [0.04, 0.09],
+    direction: [0.30, -1, 0.20],
+    directionJitter: 0.30,
+    tone: 0.85, opacity: 0.55, ink: '#0f0f0f',
+    jitter: 0.010, seed: 3100
+  });
+  // Right eye socket interior
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0.30, 0.02, 0.55],
+    zoneSize:   [0.26, 0.16, 0.10],
+    strokeCount: 22,
+    strokeLength: [0.04, 0.09],
+    direction: [0.30, -1, 0.20],
+    directionJitter: 0.30,
+    tone: 0.85, opacity: 0.55, ink: '#0f0f0f',
+    jitter: 0.010, seed: 3101
+  });
+
+  // Under left cheekbone shadow
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.40, -0.18, 0.40],
+    zoneSize:   [0.22, 0.18, 0.15],
+    strokeCount: 20,
+    strokeLength: [0.05, 0.11],
+    direction: [0.45, -1, 0],
+    directionJitter: 0.32,
+    tone: 0.70, opacity: 0.42, ink: '#1a1a1a',
+    jitter: 0.012, seed: 3200
+  });
+  // Under right cheekbone shadow
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0.40, -0.18, 0.40],
+    zoneSize:   [0.22, 0.18, 0.15],
+    strokeCount: 20,
+    strokeLength: [0.05, 0.11],
+    direction: [-0.45, -1, 0],
+    directionJitter: 0.32,
+    tone: 0.70, opacity: 0.42, ink: '#1a1a1a',
+    jitter: 0.012, seed: 3201
+  });
+
+  // Under-nose / philtrum shadow
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0, -0.30, 0.62],
+    zoneSize:   [0.18, 0.10, 0.08],
+    strokeCount: 14,
+    strokeLength: [0.04, 0.08],
+    direction: [0, -1, 0],
+    directionJitter: 0.20,
+    tone: 0.70, opacity: 0.48, ink: '#1a1a1a',
+    jitter: 0.010, seed: 3300
+  });
+
+  // Under-lower-lip shadow
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0, -0.50, 0.50],
+    zoneSize:   [0.26, 0.08, 0.10],
+    strokeCount: 14,
+    strokeLength: [0.04, 0.08],
+    direction: [0.15, -1, 0],
+    directionJitter: 0.25,
+    tone: 0.60, opacity: 0.40, ink: '#1f1f1f',
+    jitter: 0.010, seed: 3400
+  });
+
+  // Under-chin / jaw underside shadow
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0, -0.82, 0.32],
+    zoneSize:   [0.55, 0.20, 0.18],
+    strokeCount: 28,
+    strokeLength: [0.06, 0.14],
+    direction: [0.18, -1, 0],
+    directionJitter: 0.30,
+    tone: 0.72, opacity: 0.45, ink: '#171717',
+    jitter: 0.012, seed: 3500
+  });
+
+  // Neck shadow (descending into the body below frame)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0, -1.15, 0.20],
+    zoneSize:   [0.50, 0.30, 0.15],
+    strokeCount: 25,
+    strokeLength: [0.08, 0.16],
+    direction: [0.15, -1, 0],
+    directionJitter: 0.28,
+    tone: 0.60, opacity: 0.42, ink: '#1f1f1f',
+    jitter: 0.013, seed: 3600
+  });
+
+  // Hairline shadow — thin band where hair meets forehead
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0, 0.55, 0.32],
+    zoneSize:   [0.90, 0.10, 0.10],
+    strokeCount: 18,
+    strokeLength: [0.04, 0.08],
+    direction: [0, -1, 0],
+    directionJitter: 0.22,
+    tone: 0.75, opacity: 0.50, ink: '#141414',
+    jitter: 0.010, seed: 3700
+  });
+
+  m.scale.setScalar(1.70);
+  m.position.set(-2.8, 0.2, 2.4);
+  m.rotation.set(-0.04, 0.22, 0.05);
+  m.userData.baseRot = m.rotation.clone();
+  scene.add(m);
+  figures.push(m);
+}
+
+{
+  // Head 2 — middle ghost: MEDIUM density (hairline + eyelids + cheek)
+  const geo = makeHead(7, { detail: 30, noise: 0.045, jaw: 0.38 });
+  const m = makeWireMesh(geo, 0.65, 21);
+  addPortraitFeatures(m, 0.55, 210, { density: 'medium' });
+
+  // Pass C — light hair hint for middle ghost (stays ghostly)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0.0, 0.78, 0.10],
+    zoneSize:   [1.00, 0.42, 0.30],
+    strokeCount: 12,
+    strokeLength: [0.12, 0.22],
+    direction: [0, -1, 0],
+    directionJitter: 0.22,
+    tone: 0.45, opacity: 0.40, ink: '#3a3a3a',
+    jitter: 0.014, seed: 2100
+  });
+
+  m.scale.setScalar(1.35);
+  m.position.set(-1.2, 0.8, 0.4);
+  m.rotation.set(-0.03, 0.06, -0.03);
+  m.userData.baseRot = m.rotation.clone();
+  scene.add(m);
+  figures.push(m);
+}
+
+{
+  // Head 3 — upper-rear ghost: MINIMAL (outline + base features only)
+  const geo = makeHead(13, { detail: 28, noise: 0.05, jaw: 0.36 });
+  const m = makeWireMesh(geo, 0.48, 33);
+  addPortraitFeatures(m, 0.40, 310, { density: 'minimal' });
+  m.scale.setScalar(1.10);
+  m.position.set(-0.2, 1.5, -1.2);
+  m.rotation.set(-0.06, -0.05, 0.04);
+  m.userData.baseRot = m.rotation.clone();
+  scene.add(m);
+  figures.push(m);
+}
+
+{
+  // Horse — right side, snout pointing LEFT toward the face cluster.
+  // Local +z (snout) → world -x via +90° y-rotation.
+  const geo = makeHorse(5, { detail: 40 });
+  const m = makeWireMesh(geo, 0.95, 47);
+  addHorseFeatures(m, 0.95, 410);
+
+  // Pass C — dense mane mass via hatch clusters.
+  // Two overlapping passes (diagonal + cross) for matted-mane darkness.
+  // Primary mane pass (top-of-neck, diagonal flowing back+down):
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.05, 0.30, -0.55],
+    zoneSize:   [0.32, 0.42, 0.72],
+    strokeCount: 60,
+    strokeLength: [0.18, 0.30],
+    direction: [0.15, -1, -0.10],
+    directionJitter: 0.25,
+    tone: 0.90, opacity: 0.55, ink: '#0a0a0a',
+    jitter: 0.014, seed: 4100
+  });
+  // Secondary cross-hatching pass (counter-diagonal):
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.05, 0.25, -0.65],
+    zoneSize:   [0.28, 0.38, 0.60],
+    strokeCount: 35,
+    strokeLength: [0.14, 0.24],
+    direction: [-0.30, -1, 0.10],
+    directionJitter: 0.22,
+    tone: 0.85, opacity: 0.45, ink: '#141414',
+    jitter: 0.014, seed: 4200
+  });
+
+  /* ----------- Pass E — horse anatomical tonal mass ----------- */
+  // Match the foreground head's tonal weight on the horse.
+  // Pushed aggressively — horse is a co-anchor, needs to carry equal weight.
+
+  // Cheek/jowl shadow — under and behind the eye
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.22, -0.05, 0.45],
+    zoneSize:   [0.20, 0.32, 0.55],
+    strokeCount: 42,
+    strokeLength: [0.06, 0.14],
+    direction: [-0.15, -1, 0.20],
+    directionJitter: 0.30,
+    tone: 0.80, opacity: 0.60, ink: '#121212',
+    jitter: 0.012, seed: 5100
+  });
+
+  // Under-jaw shadow — dense underside of the lower jaw (defining feature)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.12, -0.32, 0.90],
+    zoneSize:   [0.22, 0.20, 1.40],
+    strokeCount: 55,
+    strokeLength: [0.05, 0.13],
+    direction: [0, -1, 0.15],
+    directionJitter: 0.25,
+    tone: 0.85, opacity: 0.62, ink: '#0d0d0d',
+    jitter: 0.012, seed: 5200
+  });
+  // Under-jaw cross-hatching layer (counter-diagonal for darkness)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.12, -0.30, 0.95],
+    zoneSize:   [0.20, 0.18, 1.30],
+    strokeCount: 30,
+    strokeLength: [0.05, 0.11],
+    direction: [0.25, -1, -0.20],
+    directionJitter: 0.22,
+    tone: 0.78, opacity: 0.50, ink: '#1a1a1a',
+    jitter: 0.012, seed: 5250
+  });
+
+  // Muzzle / under-nostril shadow at snout tip
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.02, -0.18, 2.10],
+    zoneSize:   [0.30, 0.18, 0.40],
+    strokeCount: 24,
+    strokeLength: [0.04, 0.09],
+    direction: [0, -1, 0.10],
+    directionJitter: 0.25,
+    tone: 0.80, opacity: 0.60, ink: '#101010',
+    jitter: 0.010, seed: 5300
+  });
+
+  // Left ear interior darkness (front ear — most visible)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.30, 0.78, -0.18],
+    zoneSize:   [0.16, 0.32, 0.22],
+    strokeCount: 26,
+    strokeLength: [0.04, 0.10],
+    direction: [-0.10, -1, 0.05],
+    directionJitter: 0.22,
+    tone: 0.92, opacity: 0.65, ink: '#080808',
+    jitter: 0.010, seed: 5400
+  });
+  // Right ear interior darkness (back ear, slightly less)
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [0.28, 0.78, -0.20],
+    zoneSize:   [0.14, 0.30, 0.20],
+    strokeCount: 20,
+    strokeLength: [0.04, 0.09],
+    direction: [0.10, -1, 0.05],
+    directionJitter: 0.22,
+    tone: 0.82, opacity: 0.55, ink: '#121212',
+    jitter: 0.010, seed: 5401
+  });
+
+  // Eye socket / orbit shadow — recessed darkness around eye
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.36, 0.28, 0.50],
+    zoneSize:   [0.20, 0.22, 0.22],
+    strokeCount: 30,
+    strokeLength: [0.04, 0.10],
+    direction: [-0.10, -1, 0.15],
+    directionJitter: 0.30,
+    tone: 0.90, opacity: 0.65, ink: '#0a0a0a',
+    jitter: 0.010, seed: 5500
+  });
+
+  // Forehead shadow — between ears, on top of head
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.02, 0.42, 0.30],
+    zoneSize:   [0.48, 0.24, 0.55],
+    strokeCount: 30,
+    strokeLength: [0.05, 0.12],
+    direction: [0, -1, 0.20],
+    directionJitter: 0.28,
+    tone: 0.70, opacity: 0.50, ink: '#171717',
+    jitter: 0.012, seed: 5600
+  });
+
+  // Neck shadow — descending below mane mass
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.15, -0.20, -0.45],
+    zoneSize:   [0.32, 0.42, 0.58],
+    strokeCount: 28,
+    strokeLength: [0.06, 0.14],
+    direction: [-0.10, -1, -0.10],
+    directionJitter: 0.25,
+    tone: 0.72, opacity: 0.50, ink: '#161616',
+    jitter: 0.012, seed: 5700
+  });
+
+  // Nostril dark — small dense dark spot at nostril
+  addHatchMass(m, m.userData.materials, {
+    zoneCenter: [-0.12, 0.04, 2.28],
+    zoneSize:   [0.10, 0.10, 0.10],
+    strokeCount: 14,
+    strokeLength: [0.02, 0.05],
+    direction: [-0.10, -1, 0],
+    directionJitter: 0.30,
+    tone: 0.95, opacity: 0.70, ink: '#000000',
+    jitter: 0.008, seed: 5800
+  });
+
+  m.scale.setScalar(1.30);
+  m.position.set(2.8, 0.0, 1.4);
+  m.rotation.set(-0.10, 1.42, 0.03);
+  m.userData.baseRot = m.rotation.clone();
+  scene.add(m);
+  figures.push(m);
+}
+
+/* ----------- Pass G — scene-level artifacts (dust + smudges) ----------- */
+// Charcoal dust marks + edge smudges scattered in scene space.
+// Not inside figure groups — these are paper-level artifacts that persist
+// even when figures parallax. Adds the "drawing in progress" energy.
+{
+  const artifacts = new THREE.Group();
+  const artifactMats = [];
+  const dustRng = mulberry32(9100);
+
+  // 22 charcoal dust marks scattered across the canvas area
+  for (let i = 0; i < 22; i++) {
+    const px = -5.0 + dustRng() * 10.0;
+    const py = -2.5 + dustRng() * 4.5;
+    const pz = -0.5 + dustRng() * 3.0;
+
+    // Tiny mark — short line segment with random orientation
+    const len = 0.02 + dustRng() * 0.05;
+    const angle = dustRng() * Math.PI * 2;
+    const ex = px + Math.cos(angle) * len;
+    const ey = py + Math.sin(angle) * len;
+    const ez = pz + (dustRng() - 0.5) * 0.02;
+
+    const dust = makeFeatureCurve([[px, py, pz], [ex, ey, ez]], 3, {
+      tone: 0.90,
+      opacity: 0.35 + dustRng() * 0.45,
+      ink: dustRng() > 0.5 ? '#0a0a0a' : '#1a1a1a',
+      jitter: 0.006,
+      seed: 9200 + i
+    });
+    artifacts.add(dust.line);
+    artifactMats.push(dust.material);
+  }
+
+  // 6 edge smudges at figure boundaries (longer, smudgier marks)
+  const smudges = [
+    // Near left edge of foreground head — overshoot smudge
+    [[-5.30, 0.50, 1.50], [-5.10, 0.30, 1.55]],
+    // Below foreground head chin — drift smudge
+    [[-2.80, -1.80, 2.40], [-2.40, -2.00, 2.30]],
+    // Right of foreground head, before middle ghost
+    [[-1.90, 0.50, 1.20], [-1.70, 0.30, 1.15]],
+    // Below middle ghost, soft mark
+    [[-1.00, -0.50, 0.50], [-0.85, -0.65, 0.45]],
+    // Near horse muzzle tip
+    [[3.80, -0.40, 1.50], [4.00, -0.55, 1.55]],
+    // Below horse jaw
+    [[2.80, -1.50, 1.30], [2.60, -1.65, 1.25]]
+  ];
+  smudges.forEach((pts, i) => {
+    const sm = makeFeatureCurve(pts, 12, {
+      tone: 0.80, opacity: 0.32,
+      ink: '#1f1f1f', jitter: 0.028,
+      seed: 9300 + i
+    });
+    artifacts.add(sm.line);
+    artifactMats.push(sm.material);
+  });
+
+  artifacts.userData.materials = artifactMats;
+  scene.add(artifacts);
+}
+
+/* Pass 8 — Motion + mouse parallax */
+const mouse = { tx: 0, ty: 0, x: 0, y: 0 };
+
+root.addEventListener('mousemove', (e) => {
+  const rect = root.getBoundingClientRect();
+  const cx = (e.clientX - rect.left) / rect.width;
+  const cy = (e.clientY - rect.top) / rect.height;
+  mouse.tx = (cx - 0.5) * 2;
+  mouse.ty = (cy - 0.5) * 2;
+});
+
+root.addEventListener('mouseleave', () => {
+  mouse.tx = 0; mouse.ty = 0;
+});
+
+const clock = new THREE.Clock();
+
+// Static drawing — no breath, no scene drift, no time-based jitter.
+// Mouse parallax is the only motion (subtle ±3° response on cursor move),
+// so the piece feels like a real sketch on paper that gently parallaxes
+// when looked at from different angles. No flicker, no blink.
+function animate() {
+  requestAnimationFrame(animate);
+
+  mouse.x += (mouse.tx - mouse.x) * 0.045;
+  mouse.y += (mouse.ty - mouse.y) * 0.045;
+  scene.rotation.x = -mouse.y * 0.05;
+  scene.rotation.y = mouse.x * 0.05;
+
+  camera.position.x = mouse.x * 0.12;
+  camera.position.y = 0.2 + mouse.y * -0.08;
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+let resizeRaf;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(resizeRaf);
+  resizeRaf = requestAnimationFrame(() => {
+    renderer.setSize(W(), H(), false);
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+  });
+});
+</script>
+
+</body>
+</html>
